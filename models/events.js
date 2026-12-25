@@ -214,8 +214,8 @@ const eventsSchema = new mongoose.Schema({
     validate: {
       validator: function (v) {
         if (!v) return true; // Allow empty
-        const stripped = v.replace(/^(\+91|91|0)/, '');
-        return /^\d{10}$/.test(stripped);
+        // Optional +91/91/0 prefix; never strip digits from a plain 10-digit number
+        return /^(?:\+91|91|0)?\d{10}$/.test(v);
       },
       message: 'Vendor manager contact must be a valid 10-digit number'
     }
@@ -235,8 +235,8 @@ const eventsSchema = new mongoose.Schema({
     validate: {
       validator: function (v) {
         if (!v) return true; // Allow empty
-        const stripped = v.replace(/^(\+91|91|0)/, '');
-        return /^\d{10}$/.test(stripped);
+        // Optional +91/91/0 prefix; never strip digits from a plain 10-digit number
+        return /^(?:\+91|91|0)?\d{10}$/.test(v);
       },
       message: 'Customer contact must be a valid 10-digit number'
     }
