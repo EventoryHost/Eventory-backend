@@ -9,6 +9,7 @@ const transactionSchema = new Schema(
     vendor_id: { type: String, index: true, required: true },
     customer_id: { type: String, index: true, required: true },
     service_id: { type: String, index: true, required: true },
+    event_id: { type: String, index: true },
 
     pgOrderId: { type: String, index: true },
     pgStatus: { type: String },
@@ -43,5 +44,10 @@ const transactionSchema = new Schema(
   },
   { timestamps: true },
 );
+
+// PG_IN lookups by Cashfree order (exactly-once recording guard).
+// PG_IN status can be the transient "PROCESSING" while a payment is being recorded;
+// readers that sum customer payments should count status "SUCCESS" only.
+transactionSchema.index({ pgOrderId: 1, transfer_mode: 1 });
 
 export const Transaction = mongoose.model("Transactions", transactionSchema);

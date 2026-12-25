@@ -1280,7 +1280,14 @@ export const getTransactionsByEventId = async (req, res) => {
       queryOr.push({ internalOrderId: internalOrderId });
     }
 
-    const transactions = await Transaction.find({ $or: queryOr })
+    // Customer PG_IN records only count once recorded (status SUCCESS); a PROCESSING
+    // PG_IN is a payment still being recorded. Payout records are returned as before.
+    const transactions = await Transaction.find({
+      $and: [
+        { $or: queryOr },
+        { $or: [{ transfer_mode: { $ne: "PG_IN" } }, { status: "SUCCESS" }] },
+      ],
+    })
       .sort({ createdAt: -1 })
       .lean();
 
